@@ -1,4 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -88,7 +89,7 @@ class HabitProvider extends ChangeNotifier {
     syncHomeWidget();
   }
 
-  void syncHomeWidget() {
+  Future<void> _syncWidgets() async {
     final active = habits;
     final selected = _widgetHabitIds.isNotEmpty
         ? _widgetHabitIds
@@ -101,7 +102,9 @@ class HabitProvider extends ChangeNotifier {
             .toList()
         : active.take(4).toList();
     final isDark = _themeMode == ThemeMode.dark;
-    HomeWidgetService.syncHabits(selected, isDark: isDark);
+    HomeWidgetService.gradient = _gradient;
+    await HomeWidgetService.syncList(active, isDark: isDark);
+    await HomeWidgetService.syncHabits(selected, isDark: isDark);
 
     Habit? singleHabit;
     if (_singleWidgetHabitId != null) {
@@ -109,7 +112,7 @@ class HabitProvider extends ChangeNotifier {
       if (m.isNotEmpty) singleHabit = m.first;
     }
     singleHabit ??= active.isNotEmpty ? active.first : null;
-    HomeWidgetService.syncSingleHabit(
+    await HomeWidgetService.syncSingleHabit(
       singleHabit,
       viewMode: _singleWidgetViewMode,
       isDark: isDark,
@@ -118,7 +121,37 @@ class HabitProvider extends ChangeNotifier {
 
   /// Initializes the provider by loading habits and settings from local storage.
   HabitProvider() {
-    _loadData();
+    ready = _loadData();
+  }
+
+  /// Completes once the first load has finished.
+  late final Future<void> ready;
+
+  /// Reloads habits written outside this isolate (home screen widgets).
+  Future<void> reload() async {
+    _habits = await DatabaseService.instance.getAllHabits();
+    notifyListeners();
+    syncHomeWidget();
+  }
+
+  bool _gradient = true;
+  bool get gradientEnabled => _gradient;
+
+  /// Tint amount for dark gradients; zero gives a flat colour.
+  double tint(double amount) => _gradient ? amount : 0;
+
+  void setGradientEnabled(bool value) {
+    _gradient = value;
+    _notifyAndSaveSettings();
+    syncHomeWidget();
+  }
+
+  Timer? _syncTimer;
+
+  /// Debounced so rapid changes don't render the same widget images at once.
+  void syncHomeWidget() {
+    _syncTimer?.cancel();
+    _syncTimer = Timer(const Duration(milliseconds: 400), _syncWidgets);
   }
 
   /// Loads habits from SQLite and settings from [SharedPreferences].
@@ -142,6 +175,7 @@ class HabitProvider extends ChangeNotifier {
       _habits = [];
     }
     
+    _gradient = prefs.getBool('enable_gradient') ?? true;
     _activeFilters = (prefs.getStringList('activeFilters') ?? []).toSet();
     _viewMode = prefs.getInt('view_mode') ?? 1;
     final themeIndex = prefs.getInt('theme_mode') ?? ThemeMode.light.index;
@@ -167,6 +201,7 @@ class HabitProvider extends ChangeNotifier {
   Future<void> _saveSettings() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('activeFilters', _activeFilters.toList());
+    await prefs.setBool('enable_gradient', _gradient);
     await prefs.setInt('view_mode', _viewMode);
     await prefs.setInt('theme_mode', _themeMode.index);
 
@@ -361,6 +396,7 @@ class HabitProvider extends ChangeNotifier {
       DatabaseService.instance.updateHabit(habit);
       NotificationService().scheduleHabitReminders(habit);
       notifyListeners();
+      syncHomeWidget();
     }
   }
 

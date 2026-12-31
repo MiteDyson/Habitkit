@@ -544,7 +544,7 @@ class _HomeScreenState extends State<HomeScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color.lerp(const Color(0xFF151517), displayColor, 0.1)!,
+              Color.lerp(const Color(0xFF151517), displayColor, context.read<HabitProvider>().tint(0.1))!,
               const Color(0xFF141416),
             ],
             stops: const [0.0, 0.45],

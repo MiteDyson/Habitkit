@@ -27,7 +27,9 @@ class HabitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<HabitProvider>();
-    final habit = provider.habits.firstWhere((h) => h.id == habitId);
+    final matches = provider.habits.where((h) => h.id == habitId);
+    if (matches.isEmpty) return const SizedBox.shrink(); // Just removed
+    final habit = matches.first;
     final entry = habit.getEntry(DateTime.now());
     final effectiveViewMode = viewModeOverride ?? provider.viewMode;
     
@@ -118,7 +120,7 @@ class HabitCard extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color.lerp(const Color(0xFF151517), displayColor, 0.14)!,
+              Color.lerp(const Color(0xFF151517), displayColor, context.read<HabitProvider>().tint(0.14))!,
               const Color(0xFF151517),
             ],
             stops: const [0.0, 0.55],

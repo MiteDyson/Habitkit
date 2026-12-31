@@ -1,8 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -28,61 +27,23 @@ class _DataTransferScreenState extends State<DataTransferScreen> {
         .first;
     final fileName = 'habitkit_export_$timestamp.json';
 
-    // Desktop / Web: use native save dialog
-    if (kIsWeb || !Platform.isAndroid) {
-      try {
-        final FileSaveLocation? result = await getSaveLocation(
-          suggestedName: fileName,
-        );
-        if (result == null) return;
-
-        final Uint8List fileData = Uint8List.fromList(utf8.encode(jsonString));
-        final XFile textFile = XFile.fromData(
-          fileData,
-          mimeType: 'application/json',
-          name: fileName,
-        );
-        await textFile.saveTo(result.path);
-
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Data exported to JSON file!')),
-        );
-        return;
-      } on UnimplementedError {
-        // Fall through to Android fallback below
-      } catch (e) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e')),
-        );
-        return;
-      }
-    }
-
-    // Android fallback: save directly to Downloads folder, with Clipboard option
+    // The system dialog lets the user pick the folder and see the file name.
+    String message;
     try {
-      final downloadsDir = Directory('/storage/emulated/0/Download');
-      if (await downloadsDir.exists()) {
-        final outFile = File('${downloadsDir.path}/$fileName');
-        await outFile.writeAsString(jsonString, flush: true);
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Saved to Downloads/$fileName')),
-        );
-        return;
-      }
-    } catch (_) {
-      // Scoped storage blocked direct write — fall back to clipboard dialog
+      final path = await FlutterFileDialog.saveFile(
+        params: SaveFileDialogParams(
+          data: Uint8List.fromList(utf8.encode(jsonString)),
+          fileName: fileName,
+        ),
+      );
+      if (path == null) return; // Cancelled
+      message = 'Backup saved as $fileName';
+    } catch (e) {
+      message = 'Export failed: $e';
     }
-
-    await Clipboard.setData(ClipboardData(text: jsonString));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('JSON backup copied to clipboard!'),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _importData() async {
@@ -96,7 +57,9 @@ class _DataTransferScreenState extends State<DataTransferScreen> {
       final XFile? file = await openFile(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
       if (file == null) return;
       
-      final String jsonString = await file.readAsString();
+      // Decode explicitly as UTF-8 and drop any byte-order mark.
+      final jsonString =
+          utf8.decode(await file.readAsBytes()).replaceFirst('\uFEFF', '');
       
       await provider.importData(jsonString);
       if (!mounted) return;

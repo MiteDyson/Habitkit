@@ -115,6 +115,15 @@ class ThemeScreen extends StatelessWidget {
                           provider.themeMode == ThemeMode.dark,
                           () => provider.setThemeMode(ThemeMode.dark),
                         ),
+                        // Turns the tinted dark-mode backgrounds on or off
+                        Material(
+                          type: MaterialType.transparency,
+                          child: SwitchListTile(
+                            title: const Text('Enable gradient'),
+                            value: provider.gradientEnabled,
+                            onChanged: provider.setGradientEnabled,
+                          ),
+                        ),
                       ],
                     ),
                   ),

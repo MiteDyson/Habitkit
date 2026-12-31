@@ -89,7 +89,7 @@ class _HabitHistoryScreenState extends State<HabitHistoryScreen> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(const Color(0xFF0d0d0f), displayColor, 0.16)!,
+                Color.lerp(const Color(0xFF0d0d0f), displayColor, context.read<HabitProvider>().tint(0.16))!,
                 const Color(0xFF0d0d0f),
               ],
               stops: const [0.0, 0.36],
@@ -209,7 +209,7 @@ class _HabitHistoryScreenState extends State<HabitHistoryScreen> {
                                   Color.lerp(
                                     const Color(0xFF141416),
                                     displayColor,
-                                    0.1,
+                                    context.read<HabitProvider>().tint(0.1),
                                   )!,
                                   const Color(0xFF141416),
                                 ],

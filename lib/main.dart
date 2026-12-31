@@ -12,14 +12,17 @@ import 'services/home_widget_service.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
   ));
 
-  runApp(const HabitKitApp());
+  // Wait for settings and habits; the native launch screen covers this.
+  final provider = HabitProvider();
+  await provider.ready;
+  runApp(HabitKitApp(provider: provider));
 
   // Initialize notifications and widget callbacks after the first frame so startup is instant
   WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -35,18 +38,22 @@ void main() {
 }
 
 class HabitKitApp extends StatefulWidget {
-  const HabitKitApp({super.key});
+  final HabitProvider provider;
+  const HabitKitApp({super.key, required this.provider});
 
   @override
   State<HabitKitApp> createState() => _HabitKitAppState();
 }
 
 class _HabitKitAppState extends State<HabitKitApp> {
+  // Re-read on resume: widgets may have changed data, or the day rolled over.
+  late final _lifecycle = AppLifecycleListener(onResume: widget.provider.reload);
   StreamSubscription<Uri?>? _widgetClickSub;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle; // Creates the lazy listener
     _initWidgetLinks();
   }
 
@@ -70,14 +77,15 @@ class _HabitKitAppState extends State<HabitKitApp> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _widgetClickSub?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => HabitProvider(),
+    return ChangeNotifierProvider.value(
+      value: widget.provider,
       child: Consumer<HabitProvider>(
         builder: (ctx, provider, _) {
           return MaterialApp(

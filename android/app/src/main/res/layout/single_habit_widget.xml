@@ -1,52 +1,21 @@
-<?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/single_widget_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
-    android:padding="4dp">
-
-    <ImageView
-        android:id="@+id/single_widget_image"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="fitCenter"
-        android:contentDescription="Habitkit Single Habit Widget"
-        android:visibility="gone" />
-
-    <!-- Transparent top-right hit target matching the check button in the rendered card -->
-    <FrameLayout
-        android:id="@+id/single_widget_toggle_btn"
-        android:layout_width="56dp"
-        android:layout_height="52dp"
-        android:layout_gravity="top|end"
-        android:contentDescription="Toggle today completion" />
-
-    <LinearLayout
-        android:id="@+id/single_widget_placeholder"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="10dp">
-
-        <TextView
-            android:id="@+id/single_widget_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Habitkit"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/single_widget_subtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="Tap to choose a habit"
-            android:textColor="#8E8E93"
-            android:textSize="11sp" />
+    android:id="@+id/single_widget_root" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:background="@drawable/widget_bg">
+    <ImageView android:id="@+id/single_widget_image" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Habit progress"/>
+    <!-- Tap areas for the 5-day squares -->
+    <LinearLayout android:id="@+id/single_widget_days" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:paddingTop="44dp" android:paddingStart="10dp"
+        android:paddingEnd="10dp" android:visibility="gone">
+        <FrameLayout android:id="@+id/s0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+        <FrameLayout android:id="@+id/s1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+        <FrameLayout android:id="@+id/s2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+        <FrameLayout android:id="@+id/s3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+        <FrameLayout android:id="@+id/s4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
     </LinearLayout>
-
+    <FrameLayout android:id="@+id/single_widget_toggle_btn" android:layout_width="46dp"
+        android:layout_height="44dp" android:layout_gravity="top|end" android:contentDescription="Toggle today"/>
+    <TextView android:id="@+id/single_widget_title" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:gravity="center" android:textColor="#8E8E93"
+        android:text="Open Habitkit to add a habit"/>
 </FrameLayout>

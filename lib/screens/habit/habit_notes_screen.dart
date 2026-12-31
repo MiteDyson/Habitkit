@@ -65,7 +65,7 @@ class HabitNotesScreen extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(const Color(0xFF0d0d0f), displayColor, 0.14)!,
+                Color.lerp(const Color(0xFF0d0d0f), displayColor, context.read<HabitProvider>().tint(0.14))!,
                 const Color(0xFF0d0d0f),
               ],
               stops: const [0.0, 0.34],

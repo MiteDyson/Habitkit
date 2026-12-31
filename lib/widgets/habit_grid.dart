@@ -42,13 +42,14 @@ class HabitGrid extends StatelessWidget {
     final dayOfWeek = today.weekday; // 1=Mon..7=Sun
     final daysFromWeekStart =
         weekStartsOnSunday ? (dayOfWeek % 7) : (dayOfWeek - 1);
-    final currentWeekStart = today.subtract(Duration(days: daysFromWeekStart));
+    final currentWeekStart = DateTime(today.year, today.month, today.day - daysFromWeekStart);
 
     final weeks = <List<DateTime>>[];
     for (int weekOffset = 0; weekOffset < numberOfWeeks; weekOffset++) {
       final weekStart =
-          currentWeekStart.subtract(Duration(days: weekOffset * 7));
-      weeks.add(List.generate(7, (d) => weekStart.add(Duration(days: d))));
+          DateTime(currentWeekStart.year, currentWeekStart.month,
+          currentWeekStart.day - weekOffset * 7);
+      weeks.add(List.generate(7, (d) => DateTime(weekStart.year, weekStart.month, weekStart.day + d)));
     }
 
     final result = weeks.reversed.toList();

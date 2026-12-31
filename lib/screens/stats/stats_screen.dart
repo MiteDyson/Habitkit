@@ -78,7 +78,7 @@ class _StatsScreenState extends State<StatsScreen> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(const Color(0xFF0d0d0f), activeColor, 0.14)!,
+                Color.lerp(const Color(0xFF0d0d0f), activeColor, context.read<HabitProvider>().tint(0.14))!,
                 const Color(0xFF0d0d0f),
               ],
               stops: const [0.0, 0.35],
