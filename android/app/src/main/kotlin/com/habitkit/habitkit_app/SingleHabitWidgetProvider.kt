@@ -106,11 +106,10 @@ class SingleHabitWidgetProvider : HomeWidgetProvider() {
             canvas.drawText(s, x, y, paint)
         }
         /** A day square: faded until completed; today always outlined. */
-        fun day(r: RectF, date: String, today: Boolean, radius: Float) {
-            box(r, if (date in doneDays) color else (color and 0x00FFFFFF) or (0x2E shl 24), radius)
-            if (today) outline(r, radius)
-        }
-
+fun day(r: RectF, date: String, today: Boolean, radius: Float) {
+    box(r, if (date in doneDays) color else (color and 0x00FFFFFF) or (0x2E shl 24), radius)
+    if (today) outline(r, radius)
+}
         // Header: icon, name, today's check
         BitmapFactory.decodeFile(habit.optString("icon"))?.let {
             canvas.drawBitmap(it, null, RectF(10f, 10f, 36f, 36f), paint)

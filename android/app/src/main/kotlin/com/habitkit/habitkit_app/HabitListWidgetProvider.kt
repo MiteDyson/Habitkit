@@ -35,9 +35,10 @@ open class HabitListWidgetProvider : HomeWidgetProvider() {
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                 .setData(Uri.parse("habitkit://list?limit=$limit&widget=$id"))
             views.setRemoteAdapter(R.id.list, adapter)
-            // Title: the 4-habit widget picks habits, the full list opens the app.
-            views.setOnClickPendingIntent(R.id.title,
-                if (limit > 0) WidgetConfigActivity.open(context, id) else es.antonborri.home_widget.HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
+            // Tapping the card's edge picks habits (4-habit) or opens the app.
+            views.setOnClickPendingIntent(R.id.list_root,
+                if (limit > 0) WidgetConfigActivity.open(context, id)
+                else es.antonborri.home_widget.HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
 
             // Each cell fills its own URI into this shared broadcast.
             val tap = Intent(context, HomeWidgetBackgroundReceiver::class.java)
@@ -46,38 +47,10 @@ open class HabitListWidgetProvider : HomeWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE))
 
             views.setEmptyView(R.id.list, R.id.empty)
-            drawHeader(views, widgetData, dark, id)
 
             appWidgetManager.updateAppWidget(id, views)
             appWidgetManager.notifyAppWidgetViewDataChanged(id, R.id.list)
         }
-    }
-
-    /** Fills the weekday/date columns and today's score. */
-    private fun drawHeader(views: RemoteViews, data: SharedPreferences, dark: Boolean, widgetId: Int) {
-        val strong = if (dark) -1 else -16777216
-        val muted = 0xFF8E8E93.toInt()
-        val accent = if (dark) 0xFF9B98FF.toInt() else 0xFF6C63FF.toInt()
-        // Two-tone wordmark, matching the other widgets
-        val title = android.text.SpannableString("Habitkit")
-        title.setSpan(android.text.style.ForegroundColorSpan(strong), 0, 5, 0)
-        title.setSpan(android.text.style.ForegroundColorSpan(accent), 5, 8, 0)
-        views.setTextViewText(R.id.title, title)
-        views.setTextColor(R.id.score, accent)
-
-        intArrayOf(R.id.h0, R.id.h1, R.id.h2, R.id.h3, R.id.h4, R.id.h5, R.id.h6).forEachIndexed { i, head ->
-            val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, i - 6) }
-            val label = SimpleDateFormat("EEEEE", Locale.getDefault()).format(day.time)
-            views.setTextViewText(head, label)
-            views.setTextColor(head, if (i == 6) strong else muted)
-        }
-
-        val habits = habitsFor(data, limit, widgetId)
-        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
-        val done = (0 until habits.length()).count {
-            habits.getJSONObject(it).optJSONArray("done")?.toString()?.contains(today) == true
-        }
-        views.setTextViewText(R.id.score, "$done/${habits.length()} today")
     }
 }
 
@@ -109,7 +82,7 @@ private class Rows(private val context: Context, private val limit: Int,
     private fun fitRows() {
         val height = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
             .getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180)
-        val space = height - 50 // Header and outer padding, in dp
+        val space = height - 24 // Outer padding, in dp
         val visible = minOf(space / 26, habits.length()).coerceAtLeast(1)
         val rowHeight = (space / visible).coerceIn(22, 44)
         rowPadding = ((rowHeight - 22) / 2 * context.resources.displayMetrics.density).toInt()
@@ -134,9 +107,9 @@ private class Rows(private val context: Context, private val limit: Int,
         row.setTextViewText(R.id.name, habit.optString("name"))
         val icon = habit.optString("icon")
         row.setImageViewBitmap(R.id.icon, android.graphics.BitmapFactory.decodeFile(icon))
-        row.setInt(R.id.ring, "setColorFilter", if (dark) -1 else -16777216)
-        row.setInt(R.id.ring, "setImageAlpha", 165) // Soft outline for today
-        row.setTextColor(R.id.name, if (dark) -1 else -16777216)
+        row.setImageViewResource(R.id.ring,
+            if (dark) R.drawable.widget_ring else R.drawable.widget_ring_light)
+        row.setTextColor(R.id.name, if (dark) 0xFFC7C7CC.toInt() else 0xFF1C1C1E.toInt())
 
         // Oldest day on the left, today on the right.
         cells.forEachIndexed { i, cell ->

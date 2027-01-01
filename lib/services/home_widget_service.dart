@@ -97,17 +97,9 @@ class HomeWidgetService {
         try {
           // Native widgets can't draw icon fonts, so save each icon as an image.
           icon = await HomeWidget.renderFlutterWidget(
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: isDark ? 0.18 : 0.15),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Icon(h.iconData, size: 12, color: color),
-            ),
+            Icon(h.iconData, size: 18, color: color),
             key: 'icon_${h.id}',
-            logicalSize: const Size(22, 22),
+            logicalSize: const Size(18, 18),
             pixelRatio: 3,
           ) as String?;
         } catch (e) {
